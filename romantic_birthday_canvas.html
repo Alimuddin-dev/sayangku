@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Ulang Tahun Sayang</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js untuk melodi ulang tahun yang lembut -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Great Vibes untuk tulisan romantis & Inter untuk teks biasa -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #2b0a1e 0%, #12040d 100%);
+            user-select: none;
+        }
+        .font-romantic {
+            font-family: 'Great Vibes', cursive;
+        }
+        /* Animasi melayang lembut untuk bingkai foto */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(-1deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+        }
+        .animate-float {
+            animation: float 5s ease-in-out infinite;
+        }
+        /* Efek kaca (Glassmorphism) */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 182, 193, 0.25);
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen flex items-center justify-center relative">
+
+    <!-- Canvas untuk animasi partikel hati, bintang, dan kembang api romantis -->
+    <canvas id="romanticCanvas"></canvas>
+
+    <!-- Konten Utama (Di atas Canvas) -->
+    <main id="mainContent" class="relative z-10 w-full max-w-2xl px-4 py-6 flex flex-col items-center text-center pointer-events-none">
+        
+        <!-- Bingkai Foto Romantis -->
+        <div class="animate-float mb-6 pointer-events-auto relative group">
+            <div class="w-44 h-44 sm:w-56 sm:h-56 rounded-full p-1.5 bg-gradient-to-tr from-pink-500 via-rose-300 to-amber-200 shadow-[0_0_40px_rgba(244,63,94,0.5)]">
+                <div class="w-full h-full rounded-full overflow-hidden bg-rose-950/80 flex items-center justify-center relative">
+                    <img id="photoPreview" 
+                         src="https://placehold.co/400x400/4c0519/fbcfe8?text=Upload+Foto+Kamu" 
+                         alt="Foto Spesial" 
+                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                         onerror="this.src='https://placehold.co/400x400/4c0519/fbcfe8?text=Foto+Spesial'">
+                    
+                    <!-- Tombol overlay untuk ganti foto saat hover/tap -->
+                    <label for="photoInput" class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center cursor-pointer text-xs sm:text-sm font-medium text-pink-100">
+                        <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Pilih Foto (Bisa Banyak)
+                    </label>
+                </div>
+            </div>
+            <!-- Ikon Hati Kecil di Sudut Bingkai -->
+            <div class="absolute -bottom-2 right-4 bg-rose-500 text-white p-2 rounded-full shadow-lg animate-pulse">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+            <input type="file" id="photoInput" accept="image/*" multiple class="hidden">
+        </div>
+
+        <!-- Teks Ucapan Romantis -->
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full shadow-2xl pointer-events-auto">
+            <p class="text-pink-300 text-xs sm:text-sm uppercase tracking-[0.25em] mb-2 font-medium">13 Desember 2026 • 21 Tahun</p>
+            <h1 id="displayTitle" class="font-romantic text-4xl sm:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-rose-300 to-amber-200 mb-3 drop-shadow">
+                Nabila Sayangku Cantik Manis
+            </h1>
+            <p id="displayMessage" class="text-pink-100/90 text-sm sm:text-base leading-relaxed max-w-lg mx-auto mb-3 font-light">
+                Sayangku cinta cantiku manisku selamat ulang tahun yaa. Semangat kuliahnya saya ada seeelalu untuk sayangku, semoga di umur 21 ini sayangku makin cantik makin pintar dan yang lebih penting makin bahagia yaa. Ingeeeet saya selalu ada untuk sayangkuu.
+            </p>
+            <p class="text-pink-300/90 text-xs sm:text-sm italic mb-6">— Dari sayangmu, Ali ❤️</p>
+
+            <!-- Tombol Kontrol Interaktif -->
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button id="musicBtn" class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white text-sm font-medium shadow-lg shadow-rose-500/30 transition-all active:scale-95">
+                    <svg id="musicIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                    </svg>
+                    <span id="musicText">Putar Musik</span>
+                </button>
+
+                <button id="wishBtn" class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-pink-300/30 text-pink-100 text-sm font-medium transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                    </svg>
+                    <span>Tulis Permohonan ✨</span>
+                </button>
+            </div>
+            <p class="text-[11px] text-pink-200/50 mt-4">Ketuk layar di mana saja untuk memunculkan kembang api cinta ✨</p>
+        </div>
+    </main>
+
+    <!-- Notifikasi Toast (Pengganti alert) -->
+    <div id="toastMsg" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-rose-600/95 text-white text-xs sm:text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <!-- Modal Permohonan Nabila ke WhatsApp Ali -->
+    <div id="wishModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="glass-panel bg-[#240818]/95 rounded-3xl p-6 w-full max-w-md border border-pink-400/30 shadow-2xl">
+            <h2 class="text-xl font-semibold text-pink-200 mb-2">Permohonan Ulang Tahun ✨</h2>
+            <p class="text-xs text-pink-100/80 mb-4">Tulis doa atau keinginan Nabila di umur 21 tahun ini, nanti langsung terkirim ke WhatsApp Ali ya ❤️</p>
+            
+            <textarea id="wishInput" rows="4" placeholder="Ketik permohonan sayangku di sini..." 
+                      class="w-full px-4 py-3 rounded-xl bg-black/40 border border-pink-400/30 text-white text-sm focus:outline-none focus:border-pink-400 mb-4"></textarea>
+
+            <div class="flex justify-end gap-3">
+                <button id="closeWishModalBtn" class="px-4 py-2 rounded-xl text-sm text-pink-200 hover:bg-white/10 transition">Batal</button>
+                <button id="sendWaBtn" class="px-5 py-2 rounded-xl text-sm bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-medium shadow-lg transition">Kirim ke WA Ali 💌</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 1. LOGIKA SLIDESHOW FOTO & KIRIM PERMOHONAN KE WHATSAPP
+         */
+        const photoInput = document.getElementById('photoInput');
+        const photoPreview = document.getElementById('photoPreview');
+        const wishBtn = document.getElementById('wishBtn');
+        const wishModal = document.getElementById('wishModal');
+        const closeWishModalBtn = document.getElementById('closeWishModalBtn');
+        const sendWaBtn = document.getElementById('sendWaBtn');
+        const wishInput = document.getElementById('wishInput');
+        const toastMsg = document.getElementById('toastMsg');
+
+        // Daftar 7 foto dari Google Drive (otomatis tampil sebagai slideshow)
+        let uploadedPhotos = [
+            "https://drive.google.com/thumbnail?id=1G0kH4RLVkqxovyIeqGlgaRgvIpsQ0vvx&sz=w1000",
+            "https://drive.google.com/thumbnail?id=1oyENn2uKR3DepfqrKWhcnroCyDiiRdYE&sz=w1000",
+            "https://drive.google.com/thumbnail?id=1QoCruPwbZEX-3HfPYjd_RToBVdtTYpKr&sz=w1000",
+            "https://drive.google.com/thumbnail?id=1ZozTSX-KL_-NAZe53NM6F9C2GmLp5TGO&sz=w1000",
+            "https://drive.google.com/thumbnail?id=1AVZJepKL-OZ1kol1HwG3vkRuLulsaoDF&sz=w1000",
+            "https://drive.google.com/thumbnail?id=1DdbTbOXZDPNyPOaSKI76vNlPFVN9vEMA&sz=w1000",
+            "https://drive.google.com/thumbnail?id=1RcbMRbP6APec3mDEzTdDedH9DS3Ulz8G&sz=w1000"
+        ];
+        let currentPhotoIndex = 0;
+        let slideshowInterval = null;
+
+        // Jalankan slideshow foto Google Drive saat halaman pertama kali dibuka
+        startSlideshow(uploadedPhotos);
+
+        function showToast(msg) {
+            toastMsg.textContent = msg;
+            toastMsg.classList.remove('opacity-0');
+            setTimeout(() => {
+                toastMsg.classList.add('opacity-0');
+            }, 3000);
+        }
+
+        function startSlideshow(photos) {
+            if (!photos || photos.length === 0) return;
+            if (slideshowInterval) clearInterval(slideshowInterval);
+            currentPhotoIndex = 0;
+            photoPreview.src = photos[0];
+            if (photos.length > 1) {
+                slideshowInterval = setInterval(() => {
+                    currentPhotoIndex = (currentPhotoIndex + 1) % photos.length;
+                    photoPreview.src = photos[currentPhotoIndex];
+                }, 3500);
+            }
+        }
+
+        // Ganti foto manual jika diinginkan
+        photoInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length > 0) {
+                uploadedPhotos = files.map(file => URL.createObjectURL(file));
+                startSlideshow(uploadedPhotos);
+                showToast(`${uploadedPhotos.length} foto berhasil ditampilkan!`);
+            }
+        });
+
+        // Buka & Tutup Modal Permohonan
+        wishBtn.addEventListener('click', () => {
+            wishModal.classList.remove('hidden');
+            wishModal.classList.add('flex');
+        });
+
+        closeWishModalBtn.addEventListener('click', () => {
+            wishModal.classList.add('hidden');
+            wishModal.classList.remove('flex');
+        });
+
+        // Kirim permohonan ke WhatsApp Ali (082339299365)
+        sendWaBtn.addEventListener('click', () => {
+            const wishText = wishInput.value.trim();
+            if (!wishText) {
+                showToast("Ketik dulu permohonannya ya sayangku ❤️");
+                return;
+            }
+            const phoneNumber = "6282339299365";
+            const message = `Halo sayangku Ali ❤️\nIni permohonan ulang tahun Nabila yang ke-21:\n\n"${wishText}"\n\nMakasih udah selalu ada buat Nabila ya! 🥰`;
+            const waUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank');
+            wishModal.classList.add('hidden');
+            wishModal.classList.remove('flex');
+        });
+
+        /**
+         * 2. AUDIO MELODI ULANG TAHUN (TONE.JS)
+         */
+        const musicBtn = document.getElementById('musicBtn');
+        const musicText = document.getElementById('musicText');
+        let isPlaying = false;
+        let synth = null;
+        let melodyPart = null;
+
+        const happyBirthdayNotes = [
+            { time: "0:0", note: "C4", duration: "8n" },
+            { time: "0:0:2", note: "C4", duration: "8n" },
+            { time: "0:1", note: "D4", duration: "4n" },
+            { time: "0:2", note: "C4", duration: "4n" },
+            { time: "0:3", note: "F4", duration: "4n" },
+            { time: "1:0", note: "E4", duration: "2n" },
+
+            { time: "1:2", note: "C4", duration: "8n" },
+            { time: "1:2:2", note: "C4", duration: "8n" },
+            { time: "1:3", note: "D4", duration: "4n" },
+            { time: "2:0", note: "C4", duration: "4n" },
+            { time: "2:1", note: "G4", duration: "4n" },
+            { time: "2:2", note: "F4", duration: "2n" },
+
+            { time: "3:0", note: "C4", duration: "8n" },
+            { time: "3:0:2", note: "C4", duration: "8n" },
+            { time: "3:1", note: "C5", duration: "4n" },
+            { time: "3:2", note: "A4", duration: "4n" },
+            { time: "3:3", note: "F4", duration: "4n" },
+            { time: "4:0", note: "E4", duration: "4n" },
+            { time: "4:1", note: "D4", duration: "2n" },
+
+            { time: "4:3", note: "Bb4", duration: "8n" },
+            { time: "4:3:2", note: "Bb4", duration: "8n" },
+            { time: "5:0", note: "A4", duration: "4n" },
+            { time: "5:1", note: "F4", duration: "4n" },
+            { time: "5:2", note: "G4", duration: "4n" },
+            { time: "5:3", note: "F4", duration: "2n" }
+        ];
+
+        musicBtn.addEventListener('click', async () => {
+            if (!isPlaying) {
+                await Tone.start();
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.05, decay: 0.3, sustain: 0.4, release: 1.2 }
+                    }).toDestination();
+                    synth.volume.value = -8;
+                }
+                if (!melodyPart) {
+                    melodyPart = new Tone.Part((time, value) => {
+                        synth.triggerAttackRelease(value.note, value.duration, time);
+                    }, happyBirthdayNotes);
+                    melodyPart.loop = true;
+                    melodyPart.loopEnd = "6:2";
+                }
+                Tone.Transport.bpm.value = 95;
+                Tone.Transport.start();
+                melodyPart.start(0);
+                isPlaying = true;
+                musicText.textContent = "Hentikan Musik";
+            } else {
+                Tone.Transport.stop();
+                isPlaying = false;
+                musicText.textContent = "Putar Musik";
+            }
+        });
+
+        /**
+         * 3. ANIMASI HTML5 CANVAS (HATI MELAYANG, BINTANG, & KEMBANG API)
+         */
+        const canvas = document.getElementById('romanticCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        // Sesuaikan ukuran canvas dengan layar
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const hearts = [];
+        const sparkles = [];
+        const colors = ['#ff4d6d', '#ff758f', '#ffb3c1', '#ffd166', '#f72585'];
+
+        // Fungsi menggambar bentuk hati
+        function drawHeart(ctx, x, y, size, color, alpha, rotation = 0) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotation);
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.2, 0, size);
+            ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.2, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Kelas Hati Melayang (Background)
+        class FloatingHeart {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * height; // Sebar awal di seluruh layar
+            }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = height + 20;
+                this.size = Math.random() * 14 + 8;
+                this.speedY = Math.random() * 1.2 + 0.4;
+                this.speedX = (Math.random() - 0.5) * 0.6;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.alpha = Math.random() * 0.5 + 0.2;
+                this.rotation = (Math.random() - 0.5) * 0.5;
+            }
+            update() {
+                this.y -= this.speedY;
+                this.x += this.speedX + Math.sin(this.y * 0.02) * 0.3;
+                if (this.y < -30) this.reset();
+            }
+            draw() {
+                drawHeart(ctx, this.x, this.y, this.size, this.color, this.alpha, this.rotation);
+            }
+        }
+
+        // Kelas Partikel Kembang Api Cinta (Saat layar diklik)
+        class Sparkle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 4 + 1.5;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.size = Math.random() * 10 + 4;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.alpha = 1;
+                this.decay = Math.random() * 0.02 + 0.015;
+                this.isHeart = Math.random() > 0.4;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.05; // Gravitasi ringan
+                this.alpha -= this.decay;
+            }
+            draw() {
+                if (this.alpha <= 0) return;
+                if (this.isHeart) {
+                    drawHeart(ctx, this.x, this.y, this.size, this.color, this.alpha);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size / 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+        }
+
+        // Inisialisasi 35 hati melayang
+        for (let i = 0; i < 35; i++) {
+            hearts.push(new FloatingHeart());
+        }
+
+        // Memunculkan ledakan partikel saat klik/tap
+        function spawnBurst(x, y) {
+            for (let i = 0; i < 20; i++) {
+                sparkles.push(new Sparkle(x, y));
+            }
+        }
+
+        canvas.addEventListener('click', (e) => spawnBurst(e.clientX, e.clientY));
+        canvas.addEventListener('touchstart', (e) => {
+            const touch = e.touches[0];
+            spawnBurst(touch.clientX, touch.clientY);
+        }, { passive: true });
+
+        // Loop Animasi Utama
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Update & gambar hati melayang
+            for (let heart of hearts) {
+                heart.update();
+                heart.draw();
+            }
+
+            // Update & gambar partikel kembang api
+            for (let i = sparkles.length - 1; i >= 0; i--) {
+                sparkles[i].update();
+                sparkles[i].draw();
+                if (sparkles[i].alpha <= 0) {
+                    sparkles.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function() {
+            animate();
+        };
+    </script>
+</body>
+</html>
